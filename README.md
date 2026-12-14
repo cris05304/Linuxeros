@@ -14,6 +14,7 @@ La especificación completa está en [`ESPECIFICACION_ICPC.md`](./ESPECIFICACION
 | `npm run dev` | Arranca el servidor de desarrollo en http://localhost:5173 |
 | `npm run build` | Revisa los tipos de TypeScript y genera la versión de producción en `dist/` |
 | `npm run lint` | Busca errores comunes en el código |
+| `npm test` | Corre los tests y los repite cada vez que guardas un archivo (`q` para salir) |
 
 ## Estructura
 
@@ -32,7 +33,7 @@ tests/          # pruebas de flujos con Playwright
 ## Progreso
 
 - [x] Hito 0 — Arranque (local)
-- [ ] Hito 1 — Dominio
+- [x] Hito 1 — Dominio (`npm test`)
 - [ ] Hito 2 — Login + perfil
 - [ ] Hito 3 — Sincronización
 - [ ] Hito 4 — Top + perfil

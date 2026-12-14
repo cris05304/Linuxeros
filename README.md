@@ -2,6 +2,8 @@
 
 App para que el equipo de ICPC vea quién practica, qué temas le faltan a cada quien y qué problemas resolver, sincronizada con Codeforces.
 
+**App en línea:** https://chadluxeros.vercel.app
+
 La especificación completa está en [`ESPECIFICACION_ICPC.md`](./ESPECIFICACION_ICPC.md).
 
 ## Comandos

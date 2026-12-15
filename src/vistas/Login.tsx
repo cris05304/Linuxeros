@@ -4,6 +4,9 @@ import { Boton, MensajeError, Tarjeta } from '@/componentes/ui'
 
 type Proveedor = 'github' | 'google'
 
+// Cambiar a true cuando se configure Google en Supabase (pendiente).
+const GOOGLE_ACTIVO = false
+
 export function Login() {
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState<Proveedor | null>(null)
@@ -36,9 +39,11 @@ export function Login() {
           <Boton className="w-full" onClick={() => entrar('github')} disabled={cargando !== null}>
             {cargando === 'github' ? 'Abriendo GitHub…' : 'Entrar con GitHub'}
           </Boton>
-          <Boton variante="secundario" className="w-full" onClick={() => entrar('google')} disabled={cargando !== null}>
-            {cargando === 'google' ? 'Abriendo Google…' : 'Entrar con Google'}
-          </Boton>
+          {GOOGLE_ACTIVO && (
+            <Boton variante="secundario" className="w-full" onClick={() => entrar('google')} disabled={cargando !== null}>
+              {cargando === 'google' ? 'Abriendo Google…' : 'Entrar con Google'}
+            </Boton>
+          )}
         </div>
 
         <MensajeError>{error}</MensajeError>

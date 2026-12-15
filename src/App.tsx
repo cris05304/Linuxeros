@@ -1,36 +1,76 @@
-// Pantalla temporal del Hito 0: solo comprueba que React + Tailwind funcionan.
-// Se reemplaza en el Hito 2 por el login y la navegación real.
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
+import { useSesion } from '@/datos/sesion'
+import { Layout } from '@/componentes/Layout'
+import { MensajeError, PantallaCargando } from '@/componentes/ui'
+import { Admin } from '@/vistas/Admin'
+import { Inicio } from '@/vistas/Inicio'
+import { Login } from '@/vistas/Login'
+import { Perfil } from '@/vistas/Perfil'
+import { Proximamente } from '@/vistas/Proximamente'
+import { SinAcceso } from '@/vistas/SinAcceso'
+import { VincularHandle } from '@/vistas/VincularHandle'
 
-const rangos = [
-  { nombre: 'Newbie', color: 'bg-gray-400' },
-  { nombre: 'Pupil', color: 'bg-green-500' },
-  { nombre: 'Specialist', color: 'bg-cyan-400' },
-  { nombre: 'Expert', color: 'bg-blue-500' },
-  { nombre: 'Candidate Master', color: 'bg-purple-500' },
-  { nombre: 'Master', color: 'bg-orange-400' },
-  { nombre: 'Grandmaster', color: 'bg-red-500' },
-]
+/**
+ * "Guardia" de rutas: decide a dónde mandar al usuario según su estado.
+ *   sin sesión → /login · no invitado → /sin-acceso · sin handle → /vincular
+ */
+function RequiereMiembro() {
+  const estado = useSesion()
+  const { pathname } = useLocation()
 
-function App() {
-  return (
-    <main className="flex min-h-dvh items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-2xl border border-neutral-800 bg-neutral-900 p-8">
-        <h1 className="text-2xl font-semibold">Linuxeros ICPC</h1>
-        <p className="mt-2 text-neutral-400">
-          Hola mundo — Vite + React + TypeScript + Tailwind funcionando.
-        </p>
-
-        <ul className="mt-6 space-y-2">
-          {rangos.map((r) => (
-            <li key={r.nombre} className="flex items-center gap-3 text-sm">
-              <span className={`size-3 rounded-full ${r.color}`} />
-              {r.nombre}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </main>
-  )
+  if (estado.tipo === 'cargando') return <PantallaCargando />
+  if (estado.tipo === 'sin-sesion') return <Navigate to="/login" replace />
+  if (estado.tipo === 'sin-acceso') return <Navigate to="/sin-acceso" replace />
+  if (estado.tipo === 'error') {
+    return (
+      <main className="mx-auto max-w-md p-6">
+        <MensajeError>No se pudo cargar tu perfil: {estado.mensaje}</MensajeError>
+      </main>
+    )
+  }
+  if (!estado.miembro.handle && pathname !== '/vincular') return <Navigate to="/vincular" replace />
+  return <Outlet />
 }
 
-export default App
+function SoloCoach() {
+  const estado = useSesion()
+  if (estado.tipo !== 'miembro' || estado.miembro.rol !== 'COACH') return <Navigate to="/" replace />
+  return <Outlet />
+}
+
+/** Login y "sin acceso" solo tienen sentido en ese estado; si no, a inicio. */
+function SoloSi({ tipo }: { tipo: 'sin-sesion' | 'sin-acceso' }) {
+  const estado = useSesion()
+  if (estado.tipo === 'cargando') return <PantallaCargando />
+  if (estado.tipo !== tipo) return <Navigate to="/" replace />
+  return <Outlet />
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<SoloSi tipo="sin-sesion" />}>
+        <Route path="/login" element={<Login />} />
+      </Route>
+      <Route element={<SoloSi tipo="sin-acceso" />}>
+        <Route path="/sin-acceso" element={<SinAcceso />} />
+      </Route>
+
+      <Route element={<RequiereMiembro />}>
+        <Route path="/vincular" element={<VincularHandle />} />
+        <Route element={<Layout />}>
+          <Route index element={<Inicio />} />
+          <Route path="/top" element={<Proximamente titulo="Top" hito={4} />} />
+          <Route path="/listas" element={<Proximamente titulo="Listas" hito={5} />} />
+          <Route path="/problemas" element={<Proximamente titulo="Problemas" hito={5} />} />
+          <Route path="/perfil" element={<Perfil />} />
+          <Route element={<SoloCoach />}>
+            <Route path="/admin" element={<Admin />} />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
